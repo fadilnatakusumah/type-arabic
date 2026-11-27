@@ -30,9 +30,10 @@ a b t  →  ابت
 table) · Buckwalter · Jawi · System keyboard. See [docs/keymaps.md](./docs/keymaps.md).
 Rebind any key in the keyboard map, with conflict checks and JSON import/export.
 
-**Learning** — a keyboard map that draws your physical QWERTY, switches between
-base / Shift / Alt, searches by letter name or glyph, and flashes the key you
-just pressed. Click any key to insert it.
+**Learning** — a keyboard map sidebar that draws your physical QWERTY, switches
+between base / Shift / Alt, searches by letter name or glyph, and flashes the key
+you just pressed. Click any key to insert it. Toggle it with `Ctrl+Shift+K`; it
+remembers whether you left it open.
 
 **Documents** — tabs, autosave after 1.2 s of idle, atomic writes, a recovery
 journal that offers unsaved work back after a crash, recent-file detection, and
@@ -56,6 +57,7 @@ conventions, one word at a time, no retroactive rewriting.
 ## Requirements
 
 - Node 20 or newer (developed on Node 24)
+- pnpm 10 or newer (`corepack enable` will pick up the pinned version)
 - Rust 1.77 or newer with the platform toolchain
   - Windows: MSVC build tools + WebView2 runtime
   - macOS: Xcode command line tools
@@ -66,11 +68,11 @@ conventions, one word at a time, no retroactive rewriting.
 ## Development
 
 ```bash
-npm install
-npm run tauri dev
+pnpm install
+pnpm tauri dev
 ```
 
-`npm run dev` alone runs the interface in a browser. Typing, search, themes and
+`pnpm dev` alone runs the interface in a browser. Typing, search, themes and
 the keymap all work there; file open/save and crash recovery need the desktop
 shell, so Save falls back to a download.
 
@@ -79,7 +81,7 @@ shell, so Save falls back to a download.
 ## Build
 
 ```bash
-npm run tauri build
+pnpm tauri build
 ```
 
 Outputs an NSIS installer and MSI on Windows, AppImage and deb on Linux, and a
@@ -90,9 +92,9 @@ dmg on macOS, under `src-tauri/target/release/bundle`.
 ## Tests
 
 ```bash
-npm test                                                    # Vitest: keymaps, marks, search, transliteration
+pnpm test                                                   # Vitest: keymaps, marks, search, transliteration
 cargo test --manifest-path src-tauri/Cargo.toml             # encoding detection, atomic write
-npm run test:e2e                                            # Playwright against the web build
+pnpm test:e2e                                               # Playwright against the web build
 ```
 
 Every layout is validated on every test run: two keys may not claim the same

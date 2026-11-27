@@ -7,6 +7,7 @@ import { TabBar } from '../components/shell/TabBar';
 import { StatusBar } from '../components/shell/StatusBar';
 import { Toasts } from '../components/shell/Toasts';
 import { PanelHost } from '../components/panels/PanelHost';
+import { KeymapPanel } from '../components/panels/KeymapPanel';
 import { CommandPalette } from '../components/panels/CommandPalette';
 import { ShortcutsSheet } from '../components/panels/ShortcutsSheet';
 import { RecoveryDialog } from '../components/panels/RecoveryDialog';
@@ -92,8 +93,12 @@ function useGlobalShortcuts(): void {
           break;
         case 'k':
           event.preventDefault();
-          if (event.shiftKey) ui.setKeymap(!ui.keymapOpen);
-          else ui.setCommandPalette(!ui.commandPaletteOpen);
+          if (event.shiftKey) {
+            const settings = useSettings.getState();
+            settings.set('keymapOpen', !settings.keymapOpen);
+          } else {
+            ui.setCommandPalette(!ui.commandPaletteOpen);
+          }
           break;
         case ',':
           event.preventDefault();
@@ -202,6 +207,7 @@ export function App() {
             <Editor />
           </div>
         </main>
+        <KeymapPanel />
       </div>
       <StatusBar />
       <Toasts />

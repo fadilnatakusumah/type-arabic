@@ -24,6 +24,8 @@ export interface Settings {
   transliteration: boolean;
   typewriter: boolean;
   bomOnSave: boolean;
+  /** The keyboard map is a reference you leave open while writing, so it persists. */
+  keymapOpen: boolean;
   /** The preset the custom keys were built on; overrides only apply to it. */
   customBase: string | null;
   customKeymap: CustomKeymap;
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   transliteration: false,
   typewriter: false,
   bomOnSave: false,
+  keymapOpen: false,
   customBase: null,
   customKeymap: {},
   layoutChosen: false,

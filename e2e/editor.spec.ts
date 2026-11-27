@@ -45,19 +45,52 @@ test('finds a word regardless of harakat', async ({ page }) => {
   await expect(page.getByText(/1 of 1/)).toBeVisible();
 });
 
-test('inserts a glyph from the keyboard map', async ({ page }) => {
+test('inserts a glyph from the keyboard map sidebar', async ({ page }) => {
   await page.keyboard.press('Control+Shift+K');
-  await page.getByRole('button', { name: 'Insert س (sin)' }).click();
+  const sidebar = page.getByRole('complementary', { name: 'Keyboard map' });
+  await expect(sidebar).toBeVisible();
+
+  await sidebar.getByRole('button', { name: 'Insert س (sin)' }).click();
   await expect(page.locator('.cm-content')).toContainText('س');
+});
+
+test('collapses the keyboard map sidebar and remembers it', async ({ page }) => {
+  await page.keyboard.press('Control+Shift+K');
+  const sidebar = page.getByRole('complementary', { name: 'Keyboard map' });
+  await expect(sidebar).toHaveAttribute('data-state', 'open');
+
+  await page.keyboard.press('Control+Shift+K');
+  await expect(sidebar).toHaveAttribute('data-state', 'closed');
+
+  // The open state is a persisted setting, so it survives a reload.
+  await page.keyboard.press('Control+Shift+K');
+  await page.reload();
+  await page.locator('.cm-content').waitFor();
+  await expect(page.getByRole('complementary', { name: 'Keyboard map' })).toHaveAttribute(
+    'data-state',
+    'open',
+  );
+});
+
+test('flashes the key that was typed', async ({ page }) => {
+  await page.keyboard.press('Control+Shift+K');
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('b');
+
+  const key = page.getByRole('complementary', { name: 'Keyboard map' }).getByRole('button', {
+    name: 'Insert ب (ba)',
+  });
+  await expect(key).toHaveClass(/border-gold/);
 });
 
 test('rebinds a key in the custom keymap editor', async ({ page }) => {
   await page.keyboard.press('Control+Shift+K');
-  await page.getByRole('button', { name: 'Customise keys' }).click();
-  await page.getByRole('button', { name: 'Move alif to another key' }).click();
+  const sidebar = page.getByRole('complementary', { name: 'Keyboard map' });
+
+  await sidebar.getByRole('button', { name: 'Customise keys' }).click();
+  await sidebar.getByRole('button', { name: 'Move alif to another key' }).click();
   await page.keyboard.press('s');
-  await page.getByRole('button', { name: 'Done customising' }).click();
-  await page.keyboard.press('Escape');
+  await sidebar.getByRole('button', { name: 'Done customising' }).click();
 
   await page.locator('.cm-content').click();
   await page.keyboard.press('s');

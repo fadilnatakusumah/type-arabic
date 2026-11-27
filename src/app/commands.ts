@@ -94,7 +94,15 @@ export function buildCommands(): Command[] {
     { id: 'tab.next', title: 'Next tab', shortcut: 'Ctrl+Tab', run: () => cycleDocument(1) },
     { id: 'tab.previous', title: 'Previous tab', shortcut: 'Ctrl+Shift+Tab', run: () => cycleDocument(-1) },
 
-    { id: 'view.keymap', title: 'Keyboard map', shortcut: 'Ctrl+Shift+K', run: () => ui.setKeymap(!ui.keymapOpen) },
+    {
+      id: 'view.keymap',
+      title: 'Keyboard map',
+      shortcut: 'Ctrl+Shift+K',
+      run: () => {
+        const settings = useSettings.getState();
+        settings.set('keymapOpen', !settings.keymapOpen);
+      },
+    },
     { id: 'view.marks', title: 'Marks and symbols', run: () => ui.togglePanel('marks') },
     { id: 'view.find', title: 'Find and replace', shortcut: 'Ctrl+F', run: () => ui.togglePanel('find') },
     { id: 'view.settings', title: 'Settings', shortcut: 'Ctrl+,', run: () => ui.togglePanel('settings') },

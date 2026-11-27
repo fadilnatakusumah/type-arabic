@@ -273,7 +273,7 @@ Extras:
 
 **Why this split:** all Arabic logic is pure and unit-tested without a browser; the editor library
 can be swapped (§Phase 0) without touching document or keymap code; the web fallback keeps the app
-runnable with plain `npm run dev` for design work and Playwright.
+runnable with plain `pnpm dev` for design work and Playwright.
 
 ### 5.1 Repository layout
 
@@ -456,14 +456,14 @@ v0.1 is the first release people can actually type in; feedback from it shapes t
 
 ## 8. Verification
 
-1. `npm run tauri dev` — `a b t` → ابت; `madrasah` → مدرسة in transliteration mode; backspace
+1. `pnpm tauri dev` — `a b t` → ابت; `madrasah` → مدرسة in transliteration mode; backspace
    through a shadda+fatha cluster deletes marks one at a time; a mixed Arabic/English URL line keeps
    the caret sane.
-2. `npm test` — keymap, marks, normalization, transliteration and punctuation suites pass.
+2. `pnpm test` — keymap, marks, normalization, transliteration and punctuation suites pass.
 3. `cargo test --manifest-path src-tauri\Cargo.toml` — encoding and atomic-save tests pass.
-4. `npm run test:e2e` — click-to-insert from the keymap, search "كتاب" finds "كِتَاب", theme
+4. `pnpm test:e2e` — click-to-insert from the keymap, search "كتاب" finds "كِتَاب", theme
    persists across restart, axe scan clean, no console errors.
-5. `npm run tauri build` — installer under 20 MB; open a Windows-1256 legacy file, save, reopen;
+5. `pnpm tauri build` — installer under 20 MB; open a Windows-1256 legacy file, save, reopen;
    kill the process mid-edit and confirm the recovery offer.
 6. Screenshot review at 1440×900, 1024×700 and 760×600 against tokens; reduced-motion and
    keyboard-only passes.
@@ -550,9 +550,10 @@ Everything below is built, typechecked, unit-tested and covered by the e2e suite
 2. **Settings persist through zustand + localStorage**, not the Tauri store
    plugin. The plugin added a dependency and a capability for a key-value store
    the webview already has; the browser preview now shares the same code path.
-3. **The keyboard map is a modal**, not a docked panel. Four keyboard rows need
-   roughly 900 px to stay legible, and it is a reference chart rather than a
-   persistent tool.
+3. **The keyboard map is a right sidebar**, not a modal. It is a reference you
+   leave open while writing, and as a sidebar the flash-on-type feedback actually
+   works — in a modal you cannot type into the document. It collapses to zero
+   width and its open state persists.
 4. **`motion` was not needed.** CSS transitions cover every animation in the
    design system, as planned in rev 2.
 5. **Custom keymaps and first-run choice shipped in v0.1**, ahead of the v0.2

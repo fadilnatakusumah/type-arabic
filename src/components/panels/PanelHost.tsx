@@ -1,27 +1,26 @@
 import { useUiStore } from '../../app/uiStore';
-import { KeymapPanel } from './KeymapPanel';
 import { MarksPalette } from './MarksPalette';
 import { FindReplace } from './FindReplace';
 import { SettingsPanel } from './SettingsPanel';
 
-/** Docked side panel. The keyboard map lives in its own modal because it needs width. */
+/**
+ * Left dock for transient tools. The keyboard map is a separate right sidebar
+ * (see `KeymapPanel`) because it is a reference you leave open while writing.
+ */
 export function PanelHost() {
   const panel = useUiStore((state) => state.panel);
 
+  if (!panel) return null;
+
   return (
-    <>
-      {panel && (
-        <aside
-          aria-label="Side panel"
-          className="shrink-0 overflow-hidden border-r border-line bg-canvas"
-          style={{ width: 360 }}
-        >
-          {panel === 'marks' && <MarksPalette />}
-          {panel === 'find' && <FindReplace />}
-          {panel === 'settings' && <SettingsPanel />}
-        </aside>
-      )}
-      <KeymapPanel />
-    </>
+    <aside
+      aria-label="Side panel"
+      className="shrink-0 overflow-hidden border-r border-line bg-canvas"
+      style={{ width: 360 }}
+    >
+      {panel === 'marks' && <MarksPalette />}
+      {panel === 'find' && <FindReplace />}
+      {panel === 'settings' && <SettingsPanel />}
+    </aside>
   );
 }

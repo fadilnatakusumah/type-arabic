@@ -237,7 +237,7 @@ converted retroactively, so the caret never jumps.
 
 1. Add `src/core/keymap/layouts/<id>.ts` exporting a `LayoutDefinition`.
 2. Register it in `src/core/keymap/index.ts` (`LAYOUTS`, and the re-export).
-3. Run `npm test`. `validateLayout` fails the suite on a duplicate key, a
+3. Run `pnpm test`. `validateLayout` fails the suite on a duplicate key, a
    duplicate physical key, or a glyph reachable from two keys, which are the
    three mistakes that make a layout feel broken.
 4. Add the preset to the table in this file.

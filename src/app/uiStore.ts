@@ -14,10 +14,6 @@ interface UiStore {
   setPanel: (panel: PanelId | null) => void;
   togglePanel: (panel: PanelId) => void;
 
-  /** The keyboard map is a wide reference chart, so it is a modal, not a dock. */
-  keymapOpen: boolean;
-  setKeymap: (open: boolean) => void;
-
   commandPaletteOpen: boolean;
   setCommandPalette: (open: boolean) => void;
 
@@ -47,9 +43,6 @@ export const useUiStore = create<UiStore>()((set, get) => ({
   panel: null,
   setPanel: (panel) => set({ panel }),
   togglePanel: (panel) => set({ panel: get().panel === panel ? null : panel }),
-
-  keymapOpen: false,
-  setKeymap: (open) => set({ keymapOpen: open }),
 
   commandPaletteOpen: false,
   setCommandPalette: (open) => set({ commandPaletteOpen: open }),

@@ -5,6 +5,7 @@
   "description": "Type Arabic on a Latin keyboard — a modern successor to ArabicPad.",
   "type": "module",
   "license": "MIT",
+  "packageManager": "pnpm@10.13.1",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

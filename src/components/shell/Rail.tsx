@@ -2,13 +2,14 @@ import { FilePlus2, FolderOpen, Keyboard, Save, Search, Settings, Sparkles } fro
 
 import { IconButton } from '../ui/IconButton';
 import { useUiStore } from '../../app/uiStore';
+import { useSettings } from '../../core/platform/settings';
 import { openDocument, createDocument, saveActiveDocument } from '../../app/documentActions';
 
 export function Rail() {
   const panel = useUiStore((state) => state.panel);
   const togglePanel = useUiStore((state) => state.togglePanel);
-  const keymapOpen = useUiStore((state) => state.keymapOpen);
-  const setKeymap = useUiStore((state) => state.setKeymap);
+  const keymapOpen = useSettings((state) => state.keymapOpen);
+  const setSetting = useSettings((state) => state.set);
 
   return (
     <nav
@@ -31,7 +32,7 @@ export function Rail() {
       <IconButton
         label="Keyboard map (Ctrl+Shift+K)"
         active={keymapOpen}
-        onClick={() => setKeymap(!keymapOpen)}
+        onClick={() => setSetting('keymapOpen', !keymapOpen)}
       >
         <Keyboard size={18} />
       </IconButton>

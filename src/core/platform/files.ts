@@ -16,7 +16,7 @@ export interface OpenedFile {
 
 export class DesktopOnlyError extends Error {
   constructor(action: string) {
-    super(`${action} needs the desktop app. Run \`npm run tauri dev\` instead of the browser preview.`);
+    super(`${action} needs the desktop app. Run \`pnpm tauri dev\` instead of the browser preview.`);
     this.name = 'DesktopOnlyError';
   }
 }

@@ -96,27 +96,44 @@ Two deliberate rules:
 ## Layout
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│ TitleBar 40px  ◆ TypeArabic                  — □ ✕        │
-├──────┬─────────────┬─────────────────────────────────────┤
-│ Rail │ Side panel  │ TabBar                              │
-│ 52px │ 360px       ├─────────────────────────────────────┤
-│      │ (optional)  │                                     │
-│      │             │   column 72ch, centred              │
-│      │             │   النص العربي                       │
-│      │             │                                     │
-├──────┴─────────────┴─────────────────────────────────────┤
-│ StatusBar 28px   layout | 1:1 | 320 chars | utf-8 | ...  │
-└──────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│ TitleBar 40px  ◆ TypeArabic                        — □ ✕         │
+├──────┬─────────────┬───────────────────────────┬─────────────────┤
+│ Rail │ Side panel  │ TabBar                    │ Keyboard map    │
+│ 52px │ 360px       ├───────────────────────────┤ 400px           │
+│      │ (optional)  │                           │ (optional)      │
+│      │             │   column 72ch, centred    │  q w e r t y    │
+│      │             │   النص العربي             │  ا ب ت ...      │
+│      │             │                           │                 │
+├──────┴─────────────┴───────────────────────────┴─────────────────┤
+│ StatusBar 28px   layout | 1:1 | 320 chars | utf-8 | ...          │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 The editor column is `max-width: var(--editor-width)` with `margin: 0 auto`, so
 the canvas itself is the page. There is no card, no border, no shadow around the
 text.
 
-The keyboard map is a modal rather than a docked panel: it needs roughly 900 px
-to draw four keyboard rows legibly, and it is a reference chart, not a
-persistent tool.
+### Two docks, two jobs
+
+| Dock | Side | Contents | Lifetime |
+| --- | --- | --- | --- |
+| Tools | Left, 360 px | Marks, find/replace, settings | Transient — open, use, close |
+| Keyboard map | Right, 400 px | The layout reference | Persistent — leave it open while writing |
+
+The keyboard map sits on the right because it is a reference you keep beside the
+text, not a tool you open and dismiss. That placement is also what makes
+flash-on-type work: in a modal you cannot type into the document, so the key
+never lights up. As a sidebar it teaches the layout while you use it.
+
+It collapses to zero width with a 150 ms transition, toggled from the rail or
+`Ctrl+Shift+K`, and the open state is persisted — a reference you left open
+should still be open next launch. The collapsed panel is `inert` rather than
+`aria-hidden`, because it still contains focusable buttons.
+
+The number row is omitted from the drawn keyboard: digits pass through in every
+layout unless Arabic-Indic mode is on, so those keys would only ever be disabled.
+Dropping them buys the width the letter rows need at 400 px.
 
 ---
 

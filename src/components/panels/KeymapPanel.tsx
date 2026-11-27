@@ -16,25 +16,11 @@ import type { CompiledLayout, Layer, LayoutEntry } from '../../core/keymap/types
 import { resolveKey, type KeyInput } from '../../core/keymap/engine';
 import { MARKS } from '../../core/arabic/marks';
 import { downloadText } from '../../core/export/html';
-import { Modal } from '../ui/Modal';
 
-/** Physical keyboard rows, with the character the key carries on a US layout. */
+/** Physical keyboard rows, with the character the key carries on a US layout.
+ *  The number row is omitted: digits pass through in every layout unless
+ *  Arabic-Indic mode is on, so those keys would only ever be disabled. */
 const KEY_ROWS: ReadonlyArray<ReadonlyArray<readonly [string, string]>> = [
-  [
-    ['Backquote', '`'],
-    ['Digit1', '1'],
-    ['Digit2', '2'],
-    ['Digit3', '3'],
-    ['Digit4', '4'],
-    ['Digit5', '5'],
-    ['Digit6', '6'],
-    ['Digit7', '7'],
-    ['Digit8', '8'],
-    ['Digit9', '9'],
-    ['Digit0', '0'],
-    ['Minus', '-'],
-    ['Equal', '='],
-  ],
   [
     ['KeyQ', 'q'],
     ['KeyW', 'w'],
@@ -148,8 +134,7 @@ export function KeymapPanel() {
   const customKeymap = useSettings((state) => state.customKeymap);
   const setSetting = useSettings((state) => state.set);
   const flashKey = useUiStore((state) => state.flashKey);
-  const keymapOpen = useUiStore((state) => state.keymapOpen);
-  const setKeymap = useUiStore((state) => state.setKeymap);
+  const keymapOpen = useSettings((state) => state.keymapOpen);
   const [layer, setLayer] = useState<Layer>('base');
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(false);
@@ -275,198 +260,217 @@ export function KeymapPanel() {
   const hasAlt = layout.entries.some((entry) => entry.alt);
 
   return (
-    <Modal
-      open={keymapOpen}
-      onOpenChange={setKeymap}
-      title="Keyboard map"
-      description={layout.description}
-      width={880}
+    <aside
+      aria-label="Keyboard map"
+      // `inert` rather than `aria-hidden`: the collapsed panel still holds
+      // focusable buttons, and aria-hidden on a focusable subtree is invalid.
+      inert={!keymapOpen}
+      data-state={keymapOpen ? 'open' : 'closed'}
+      className="shrink-0 overflow-hidden border-l border-line bg-canvas transition-[width] duration-150 ease-out"
+      style={{ width: keymapOpen ? 400 : 0 }}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1" role="tablist" aria-label="Keyboard layer">
-          {LAYERS.filter((item) => item.id !== 'alt' || hasAlt).map((item) => (
+      <div className="flex h-full w-100 flex-col" style={{ width: 400 }}>
+        <div className="border-b border-line px-4 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ink">Keyboard map</h2>
             <button
-              key={item.id}
               type="button"
-              role="tab"
-              aria-selected={layer === item.id}
-              onClick={() => setLayer(item.id)}
-              className={[
-                'rounded px-2.5 py-1 text-xs transition-colors',
-                layer === item.id ? 'bg-lapis text-white' : 'bg-raised text-quiet hover:text-ink',
-              ].join(' ')}
+              onClick={() => setSetting('keymapOpen', false)}
+              aria-label="Hide keyboard map"
+              title="Hide keyboard map (Ctrl+Shift+K)"
+              className="rounded px-1.5 py-0.5 text-micro text-quiet hover:bg-raised hover:text-ink"
             >
-              {item.label}
+              Hide
             </button>
-          ))}
+          </div>
+          <p className="mt-0.5 text-micro leading-relaxed text-quiet">{layout.description}</p>
+
+          <div className="mt-2.5 flex gap-1" role="tablist" aria-label="Keyboard layer">
+            {LAYERS.filter((item) => item.id !== 'alt' || hasAlt).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={layer === item.id}
+                onClick={() => setLayer(item.id)}
+                className={[
+                  'flex-1 rounded px-2.5 py-1 text-xs transition-colors',
+                  layer === item.id ? 'bg-lapis text-white' : 'bg-raised text-quiet hover:text-ink',
+                ].join(' ')}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a letter by name, glyph or key"
+            aria-label="Find a letter"
+            className="mt-2 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink placeholder:text-quiet focus:border-lapis focus:outline-none"
+          />
         </div>
 
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Find a letter by name, glyph or key"
-          aria-label="Find a letter"
-          className="ml-auto w-64 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink placeholder:text-quiet focus:border-lapis focus:outline-none"
-        />
-      </div>
+        <div className="flex-1 overflow-y-auto px-3 py-3">
+          <div className="flex flex-col gap-1" dir="ltr">
+            {KEY_ROWS.map((row, rowIndex) => (
+              <div key={rowIndex} className="flex gap-1" style={{ paddingLeft: rowIndex * 5 }}>
+                {row.map(([code, usKey]) => {
+                  const entry = layout.byCode.get(code);
+                  const glyph = probe(layout, code, usKey, layer);
+                  const insertable = glyph !== null && glyph.length > 0;
+                  const name = insertable ? labelFor(glyph, entry, usKey) : usKey;
+                  const dimmed = matching !== null && !matching.has(code);
+                  const flashing = flashKey === code;
+                  const isPicked = picked === code;
+                  const title = editing
+                    ? insertable
+                      ? `${name} — pick this key, then press its new position`
+                      : `${usKey} — press a key to move the picked one here`
+                    : insertable
+                      ? `${name} — press ${usKey}`
+                      : usKey;
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        {!layout.passthrough && (
-          <button
-            type="button"
-            disabled={!canCustomise}
-            onClick={() => {
-              setEditing((value) => !value);
-              setPicked(null);
-            }}
-            className={[
-              'rounded-md border px-2.5 py-1 text-xs transition-colors',
-              editing
-                ? 'border-gold bg-gold/15 text-ink'
-                : 'border-line text-quiet hover:border-lapis hover:text-ink',
-              canCustomise ? '' : 'cursor-not-allowed opacity-40',
-            ].join(' ')}
-          >
-            {editing ? 'Done customising' : 'Customise keys'}
-          </button>
-        )}
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      disabled={!insertable && !editing}
+                      title={title}
+                      aria-label={
+                        editing
+                          ? insertable
+                            ? `Move ${name} to another key`
+                            : `${usKey} is empty`
+                          : insertable
+                            ? `Insert ${glyph} (${name})`
+                            : undefined
+                      }
+                      aria-pressed={editing ? isPicked : undefined}
+                      onClick={() => {
+                        if (!editing) {
+                          if (insertable) insertAtCursor(glyph!);
+                          return;
+                        }
+                        if (insertable) setPicked(code);
+                      }}
+                      className={[
+                        'relative flex h-10 flex-1 flex-col items-center justify-center gap-0.5 rounded-md border text-center transition-all',
+                        insertable
+                          ? 'border-line bg-surface hover:border-lapis hover:bg-raised'
+                          : 'cursor-default border-transparent bg-raised/40',
+                        editing && insertable && !isPicked ? 'hover:border-gold' : '',
+                        dimmed ? 'opacity-25' : '',
+                        isPicked ? 'border-gold bg-gold/15 shadow-[0_0_0_2px_var(--gold)]' : '',
+                        flashing && !isPicked
+                          ? 'border-gold bg-gold/15 shadow-[0_0_0_2px_var(--gold)]'
+                          : '',
+                      ].join(' ')}
+                    >
+                      <span className="font-naskh text-base leading-none text-ink" dir="rtl">
+                        {insertable ? glyph : <span className="text-micro text-quiet">{usKey}</span>}
+                      </span>
+                      {insertable && <span className="text-micro leading-none text-quiet">{usKey}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
 
-        {hasAnyCustom && (
-          <>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+            {!layout.passthrough && (
+              <button
+                type="button"
+                disabled={!canCustomise}
+                onClick={() => {
+                  setEditing((value) => !value);
+                  setPicked(null);
+                }}
+                className={[
+                  'rounded-md border px-2.5 py-1 text-xs transition-colors',
+                  editing
+                    ? 'border-gold bg-gold/15 text-ink'
+                    : 'border-line text-quiet hover:border-lapis hover:text-ink',
+                  canCustomise ? '' : 'cursor-not-allowed opacity-40',
+                ].join(' ')}
+              >
+                {editing ? 'Done customising' : 'Customise keys'}
+              </button>
+            )}
+
+            {hasAnyCustom && (
+              <>
+                <button
+                  type="button"
+                  onClick={exportCustom}
+                  className="rounded-md border border-line px-2.5 py-1 text-xs text-quiet hover:border-lapis hover:text-ink"
+                >
+                  Export
+                </button>
+                <button
+                  type="button"
+                  onClick={resetCustom}
+                  className="rounded-md border border-line px-2.5 py-1 text-xs text-quiet hover:border-danger hover:text-danger"
+                >
+                  Reset
+                </button>
+              </>
+            )}
+
             <button
               type="button"
-              onClick={exportCustom}
+              onClick={() => fileInput.current?.click()}
               className="rounded-md border border-line px-2.5 py-1 text-xs text-quiet hover:border-lapis hover:text-ink"
             >
-              Export JSON
+              Import
             </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={importCustom}
+            />
+          </div>
+
+          {editing && (
+            <p className="mt-2 text-micro leading-relaxed text-quiet">
+              Pick a key, then press the key you want it on. Esc cancels.
+            </p>
+          )}
+
+          {customBase && !customHere && (
+            <p className="mt-2 rounded-md border border-line bg-raised px-3 py-2 text-micro leading-relaxed text-quiet">
+              Custom keys belong to {baseName}. Reset them before customising {layout.name}.
+            </p>
+          )}
+
+          {issues.length > 0 && (
+            <ul className="mt-2 list-inside list-disc rounded-md border border-danger/40 bg-danger/5 px-3 py-2 text-micro leading-relaxed text-danger">
+              {issues.map((issue) => (
+                <li key={issue.kind + issue.value}>{issue.message}</li>
+              ))}
+            </ul>
+          )}
+
+          {layoutId !== 'arabicpad' && (
             <button
               type="button"
-              onClick={resetCustom}
-              className="rounded-md border border-line px-2.5 py-1 text-xs text-quiet hover:border-danger hover:text-danger"
+              onClick={() => setSetting('layoutId', 'arabicpad')}
+              className="mt-3 w-full rounded-md border border-dashed border-line px-3 py-2 text-left text-micro leading-relaxed text-quiet hover:border-gold hover:text-ink"
             >
-              Reset custom keys
+              Coming from ArabicPad? Switch to the legacy layout — its keys are where your fingers expect them.
             </button>
-          </>
-        )}
-
-        <button
-          type="button"
-          onClick={() => fileInput.current?.click()}
-          className="rounded-md border border-line px-2.5 py-1 text-xs text-quiet hover:border-lapis hover:text-ink"
-        >
-          Import JSON
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept="application/json,.json"
-          className="sr-only"
-          onChange={importCustom}
-        />
-
-        {editing && (
-          <span className="text-micro leading-tight text-quiet">
-            Pick a key, then press the key you want it on. Esc cancels.
-          </span>
-        )}
-      </div>
-
-      {customBase && !customHere && (
-        <p className="mt-2 rounded-md border border-line bg-raised px-3 py-2 text-micro leading-relaxed text-quiet">
-          Custom keys belong to {baseName}. Reset them before customising {layout.name}.
-        </p>
-      )}
-
-      {issues.length > 0 && (
-        <ul className="mt-2 list-inside list-disc rounded-md border border-danger/40 bg-danger/5 px-3 py-2 text-micro leading-relaxed text-danger">
-          {issues.map((issue) => (
-            <li key={issue.kind + issue.value}>{issue.message}</li>
-          ))}
-        </ul>
-      )}
-
-      <div className="mt-4 flex flex-col gap-1.5" dir="ltr">
-          {KEY_ROWS.map((row, rowIndex) => (
-            <div
-              key={rowIndex}
-              className="flex gap-1"
-              style={{ paddingLeft: rowIndex * 6 }}
-            >
-              {row.map(([code, usKey]) => {
-                const entry = layout.byCode.get(code);
-                const glyph = probe(layout, code, usKey, layer);
-                const insertable = glyph !== null && glyph.length > 0;
-                const name = insertable ? labelFor(glyph, entry, usKey) : usKey;
-                const dimmed = matching !== null && !matching.has(code);
-                const flashing = flashKey === code;
-                const isPicked = picked === code;
-                const title = editing
-                  ? insertable
-                    ? `${name} — pick this key, then press its new position`
-                    : `${usKey} — press a key to move the picked one here`
-                  : insertable
-                    ? `${name} — press ${usKey}`
-                    : usKey;
-
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    disabled={!insertable && !editing}
-                    title={title}
-                    aria-label={
-                      editing
-                        ? insertable
-                          ? `Move ${name} to another key`
-                          : `${usKey} is empty`
-                        : insertable
-                          ? `Insert ${glyph} (${name})`
-                          : undefined
-                    }
-                    aria-pressed={editing ? isPicked : undefined}
-                    onClick={() => {
-                      if (!editing) {
-                        if (insertable) insertAtCursor(glyph!);
-                        return;
-                      }
-                      if (insertable) setPicked(code);
-                    }}
-                    className={[
-                      'relative flex h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-md border text-center transition-all',
-                      insertable
-                        ? 'border-line bg-surface hover:border-lapis hover:bg-raised'
-                        : 'cursor-default border-transparent bg-raised/40',
-                      editing && insertable && !isPicked ? 'hover:border-gold' : '',
-                      dimmed ? 'opacity-25' : '',
-                      isPicked ? 'border-gold bg-gold/15 shadow-[0_0_0_2px_var(--gold)]' : '',
-                      flashing && !isPicked ? 'border-gold bg-gold/15 shadow-[0_0_0_2px_var(--gold)]' : '',
-                    ].join(' ')}
-                  >
-                    <span
-                      className="font-naskh text-lg leading-none text-ink"
-                      dir="rtl"
-                    >
-                      {insertable ? glyph : <span className="text-micro text-quiet">{usKey}</span>}
-                    </span>
-                    {insertable && <span className="text-micro leading-none text-quiet">{usKey}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          )}
         </div>
 
-        {layoutId !== 'arabicpad' && (
-          <button
-            type="button"
-            onClick={() => setSetting('layoutId', 'arabicpad')}
-            className="mt-4 w-full rounded-md border border-dashed border-line px-3 py-2 text-left text-micro leading-relaxed text-quiet hover:border-gold hover:text-ink"
-          >
-            Coming from ArabicPad? Switch to the legacy layout — its keys are where your fingers expect them.
-          </button>
-        )}
-    </Modal>
+        <p className="border-t border-line px-4 py-2 text-micro text-quiet">
+          Click a key to insert it. Keys flash as you type.
+        </p>
+      </div>
+    </aside>
   );
 }
