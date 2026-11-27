@@ -17,14 +17,17 @@
   --font-naskh: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
   --font-amiri: "Amiri", "Noto Naskh Arabic", serif;
 
-  /* One scale, one ratio. Arabic benefits from the larger end. */
-  --text-micro: 11px;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 15px;
-  --text-lg: 17px;
-  --text-xl: 21px;
-  --text-2xl: 28px;
+  /* One scale, one ratio. Arabic benefits from the larger end.
+     Every step is multiplied by --ui-scale, which the UI size setting writes
+     onto :root, so the whole interface grows together instead of one panel
+     drifting out of proportion. */
+  --text-micro: calc(12px * var(--ui-scale, 1));
+  --text-xs: calc(13px * var(--ui-scale, 1));
+  --text-sm: calc(14px * var(--ui-scale, 1));
+  --text-base: calc(15px * var(--ui-scale, 1));
+  --text-lg: calc(17px * var(--ui-scale, 1));
+  --text-xl: calc(21px * var(--ui-scale, 1));
+  --text-2xl: calc(28px * var(--ui-scale, 1));
 
   --radius-card: 10px;
   --radius-panel: 14px;

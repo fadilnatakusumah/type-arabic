@@ -43,7 +43,9 @@ unsaved-change prompts on tab close and window close.
 `كتاب` finds `كِتَابٌ`. Regex mode is available and bounded.
 
 **Typography** — Naskh or Amiri, 16–48 px, line-height 1.6–2.2, column width in
-characters, RTL or LTR, typewriter mode, light and dark themes.
+characters, RTL or LTR, typewriter mode, light and dark themes. The interface
+itself has its own size setting (Normal / Large / Larger) for labels, panels and
+the keyboard map.
 
 **Files** — opens UTF-8, UTF-8 with BOM, UTF-16 LE/BE and Windows-1256 (with a
 notice), preserves CRLF, and always saves UTF-8. Export as plain text or as a

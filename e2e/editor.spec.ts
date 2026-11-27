@@ -110,6 +110,21 @@ test('switches to dark mode and persists it', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
+test('scales the interface and persists the choice', async ({ page }) => {
+  const scale = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-scale').trim());
+
+  expect(await scale()).toBe('1.15');
+
+  await page.keyboard.press('Control+,');
+  await page.getByRole('group', { name: 'Interface size' }).getByRole('button', { name: 'Larger' }).click();
+  expect(await scale()).toBe('1.3');
+
+  await page.reload();
+  await page.locator('.cm-content').waitFor();
+  expect(await scale()).toBe('1.3');
+});
+
 test('has no WCAG A or AA violations in the main view', async ({ page }) => {
   // Scoped to WCAG: the app shell is a desktop chrome, so axe's best-practice
   // landmark rules (which assume a document page) do not apply to it.

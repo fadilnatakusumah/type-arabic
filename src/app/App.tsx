@@ -33,6 +33,7 @@ import { buildCommands } from './commands';
 
 function useTheme(): void {
   const theme = useSettings((state) => state.theme);
+  const uiScale = useSettings((state) => state.uiScale);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -48,6 +49,12 @@ function useTheme(): void {
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
   }, [theme]);
+
+  // The type scale is expressed in `calc(px * var(--ui-scale))`, so one custom
+  // property resizes every label, panel and status item together.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ui-scale', String(uiScale));
+  }, [uiScale]);
 }
 
 function useGlobalShortcuts(): void {

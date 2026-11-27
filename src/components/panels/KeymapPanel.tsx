@@ -357,7 +357,7 @@ export function KeymapPanel() {
                         if (insertable) setPicked(code);
                       }}
                       className={[
-                        'relative flex h-10 flex-1 flex-col items-center justify-center gap-0.5 rounded-md border text-center transition-all',
+                        'relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md border text-center transition-all',
                         insertable
                           ? 'border-line bg-surface hover:border-lapis hover:bg-raised'
                           : 'cursor-default border-transparent bg-raised/40',
@@ -368,11 +368,16 @@ export function KeymapPanel() {
                           ? 'border-gold bg-gold/15 shadow-[0_0_0_2px_var(--gold)]'
                           : '',
                       ].join(' ')}
+                      // Grows with the interface scale so the glyph and its Latin
+                      // label never crowd each other.
+                      style={{ height: 'calc(40px * var(--ui-scale, 1))' }}
                     >
-                      <span className="font-naskh text-base leading-none text-ink" dir="rtl">
-                        {insertable ? glyph : <span className="text-micro text-quiet">{usKey}</span>}
+                      <span className="font-naskh text-lg leading-none text-ink" dir="rtl">
+                        {insertable ? glyph : <span className="text-xs text-quiet">{usKey}</span>}
                       </span>
-                      {insertable && <span className="text-micro leading-none text-quiet">{usKey}</span>}
+                      {insertable && (
+                        <span className="text-xs leading-none font-medium text-quiet">{usKey}</span>
+                      )}
                     </button>
                   );
                 })}

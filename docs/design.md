@@ -70,15 +70,31 @@ an SVG lockup rather than live text, so no display face is needed.
 
 ### Scale
 
-| Token | Size | Use |
+Every step is multiplied by `--ui-scale`, which the **Interface size** setting
+writes onto `:root`. One custom property resizes labels, panels, the status bar
+and the drawn keyboard together, so nothing drifts out of proportion.
+
+| Token | Size at 1.0 | Use |
 | --- | --- | --- |
-| `text-micro` | 11 px | Status bar, hints, key labels |
-| `text-xs` | 12 px | Panel body, controls |
-| `text-sm` | 13 px | Panel headings, tab labels |
+| `text-micro` | 12 px | Status bar, hints, key labels |
+| `text-xs` | 13 px | Panel body, controls |
+| `text-sm` | 14 px | Panel headings, tab labels |
 | `text-base` | 15 px | Interface body |
 | `text-lg` | 17 px | Section titles |
 | `text-xl` | 21 px | Default editor size |
 | `text-2xl` | 28 px | Modal titles |
+
+Interface size offers **Normal (1.0)**, **Large (1.15, the default)** and
+**Larger (1.3)**. The default is not 1.0 because the Latin key labels under the
+Arabic glyphs in the keyboard map were unreadable at 11 px — the smallest step
+in the scale is the one that carries the most information.
+
+The keyboard map's key height is `calc(40px * var(--ui-scale))` for the same
+reason: a fixed 40 px box cannot hold a 19.5 px glyph plus a 15 px label once the
+scale grows.
+
+Editor typography is separate and unaffected by this setting — it is a property
+of the document, not the chrome.
 
 Editor typography is a property of the document, not the chrome: size 16–48 px,
 line-height 1.6–2.2, column width 40–100 characters. The defaults — 21 px, 1.9,

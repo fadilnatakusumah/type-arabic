@@ -105,6 +105,18 @@ export function SettingsPanel() {
               onChange={(value) => set('theme', value)}
             />
           </Row>
+          <Row label="Interface size" hint="Labels, panels and the status bar">
+            <Segmented
+              label="Interface size"
+              value={String(settings.uiScale)}
+              options={[
+                ['1', 'Normal'],
+                ['1.15', 'Large'],
+                ['1.3', 'Larger'],
+              ]}
+              onChange={(value) => set('uiScale', Number(value) as Settings['uiScale'])}
+            />
+          </Row>
           <Row label="Editor font">
             <Segmented
               label="Editor font"

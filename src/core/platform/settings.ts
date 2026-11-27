@@ -6,9 +6,13 @@ export type ThemeChoice = 'light' | 'dark' | 'system';
 export type EditorFont = 'naskh' | 'amiri';
 export type Alignment = 'right' | 'center';
 export type Direction = 'rtl' | 'ltr';
+/** Interface scale. 1 is the default; the editor has its own size setting. */
+export type UiScale = 1 | 1.15 | 1.3;
 
 export interface Settings {
   theme: ThemeChoice;
+  /** Scales the whole interface: labels, panels, status bar. */
+  uiScale: UiScale;
   layoutId: string;
   font: EditorFont;
   fontSize: number;
@@ -35,6 +39,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
+  uiScale: 1.15,
   layoutId: 'phonetic',
   font: 'naskh',
   fontSize: 21,
