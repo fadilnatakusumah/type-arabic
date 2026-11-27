@@ -1,0 +1,156 @@
+---
+// The demo shows the real phonetic mapping for the keys it draws. Kept as a
+// literal rather than imported from the app so the landing page stays a
+// standalone static build with no cross-package coupling.
+const keys = [
+  { latin: 'a', arabic: 'ا', name: 'alif' },
+  { latin: 'b', arabic: 'ب', name: 'ba' },
+  { latin: 't', arabic: 'ت', name: 'ta' },
+  { latin: 'h', arabic: 'ه', name: 'ha' },
+  { latin: 'H', arabic: 'ح', name: 'ha pharyngeal' },
+  { latin: 's', arabic: 'س', name: 'sin' },
+  { latin: 'm', arabic: 'م', name: 'mim' },
+  { latin: 'l', arabic: 'ل', name: 'lam' },
+  { latin: 'k', arabic: 'ك', name: 'kaf' },
+  { latin: 'r', arabic: 'ر', name: 'ra' },
+];
+---
+
+<div class="demo" id="demo">
+  <div class="demo-head">
+    <span class="demo-label">Try it — type on your keyboard</span>
+    <button class="demo-reset" type="button" id="demo-reset">Clear</button>
+  </div>
+
+  <div
+    class="demo-output"
+    id="demo-output"
+    data-empty="true"
+    tabindex="0"
+    role="textbox"
+    aria-label="Arabic typing demo"
+    aria-multiline="true"
+  >
+    <span>Click here, then press a, b, t…</span>
+  </div>
+
+  <div class="demo-keys" id="demo-keys" aria-hidden="true">
+    {
+      keys.map((key) => (
+        <div class="key" data-latin={key.latin}>
+          <span class="key-glyph">{key.arabic}</span>
+          <span class="key-latin">{key.latin}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="demo-hint">Space and Enter work too. Nothing leaves your browser.</p>
+</div>
+
+<script>
+  const MAP: Record<string, string> = {
+    a: 'ا',
+    b: 'ب',
+    t: 'ت',
+    h: 'ه',
+    H: 'ح',
+    s: 'س',
+    m: 'م',
+    l: 'ل',
+    k: 'ك',
+    r: 'ر',
+    j: 'ج',
+    d: 'د',
+    z: 'ز',
+    f: 'ف',
+    q: 'ق',
+    n: 'ن',
+    w: 'و',
+    y: 'ي',
+    "'": 'ع',
+    g: 'غ',
+    c: 'ص',
+    p: 'ط',
+    v: 'ّ',
+    e: 'َ',
+    i: 'ِ',
+    u: 'ُ',
+    o: 'ْ',
+    x: 'ء',
+  };
+
+  const output = document.getElementById('demo-output');
+  const keysEl = document.getElementById('demo-keys');
+  const reset = document.getElementById('demo-reset');
+
+  if (output && keysEl && reset) {
+    let text = '';
+
+    const render = () => {
+      if (text.length === 0) {
+        output.dataset.empty = 'true';
+        output.innerHTML = '<span>Click here, then press a, b, t…</span>';
+        return;
+      }
+      output.dataset.empty = 'false';
+      output.innerHTML = '';
+      output.append(document.createTextNode(text));
+      const caret = document.createElement('span');
+      caret.className = 'demo-caret';
+      output.append(caret);
+    };
+
+    const flash = (latin: string) => {
+      const key = keysEl.querySelector<HTMLElement>(`[data-latin="${CSS.escape(latin)}"]`);
+      if (!key) return;
+      key.dataset.active = 'true';
+      window.setTimeout(() => {
+        delete key.dataset.active;
+      }, 160);
+    };
+
+    // Only capture keys while the demo itself has focus, so the rest of the
+    // page keeps normal keyboard behaviour.
+    output.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        text = text.slice(0, -1);
+        render();
+        return;
+      }
+
+      if (event.key === ' ') {
+        event.preventDefault();
+        text += ' ';
+        render();
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        text += '\n';
+        render();
+        return;
+      }
+
+      const arabic = MAP[event.key];
+      if (!arabic) return;
+
+      event.preventDefault();
+      text += arabic;
+      flash(event.key);
+      render();
+    });
+
+    reset.addEventListener('click', () => {
+      text = '';
+      render();
+      output.focus();
+    });
+
+    render();
+  }
+</script>

@@ -1,0 +1,248 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Demo from '../components/Demo.astro';
+import StarMark from '../components/StarMark.astro';
+
+const repo = 'https://github.com/fadilnatakusumah/type-arabic';
+
+const features = [
+  {
+    sample: 'ه ح',
+    title: 'No key does double duty',
+    body: 'ArabicPad mapped h to both ح and ه. Here h is ه and H is ح, so you never guess which letter you will get.',
+  },
+  {
+    sample: 'ً ٍ ٌ',
+    title: 'Tanwin on Shift',
+    body: 'The old ee / ii / uu sequences collided with real doubled letters. Shift+E, I and U give the three tanwin directly.',
+  },
+  {
+    sample: 'أ إ ؤ ئ',
+    title: 'Hamza carriers on Alt',
+    body: 'Alt+a, Alt+i, Alt+w and Alt+y produce the four hamza forms, leaving a, i, w and y free for their own letters.',
+  },
+  {
+    sample: 'چ ڠ ڤ ۏ ڬ ڽ',
+    title: 'Jawi letters built in',
+    body: 'The six Malay letters sit on Shift, with a dedicated Jawi layout and a palette for the ones you rarely need.',
+  },
+  {
+    sample: 'كِتَابٌ',
+    title: 'Search that ignores harakat',
+    body: 'Type كتاب and find كِتَابٌ. Alef, ya and ta marbuta can be unified too, so spelling variants stop hiding results.',
+  },
+  {
+    sample: 'ـ',
+    title: 'Marks stay with their letter',
+    body: 'Combining marks are kept in canonical order, and Ctrl+Backspace deletes a whole letter with its marks instead of half a cluster.',
+  },
+];
+
+const platforms = [
+  { name: 'Windows', meta: 'NSIS installer · 2.5 MB', href: `${repo}/releases` },
+  { name: 'Linux', meta: 'AppImage and deb', href: `${repo}/releases` },
+  { name: 'macOS', meta: 'dmg, Apple silicon and Intel', href: `${repo}/releases` },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TypeArabic — write Arabic on a Latin keyboard</title>
+    <meta
+      name="description"
+      content="A modern successor to ArabicPad. Phonetic Arabic typing on any Latin keyboard, harakat-aware search, real typography. Free and open source for Windows, Linux and macOS."
+    />
+    <meta name="theme-color" content="#fbfaf7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TypeArabic — write Arabic on a Latin keyboard" />
+    <meta
+      property="og:description"
+      content="Phonetic Arabic typing, harakat-aware search, real typography. A modern successor to ArabicPad."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+
+  <body>
+    <Header />
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <h1>Write Arabic on the keyboard you already have.</h1>
+            <p class="lede">
+              Type <strong>a b t</strong> and get <span class="arabic">ابت</span>. TypeArabic maps
+              your Latin keys to Arabic letters by sound, so you never install an Arabic keyboard
+              layout or memorise a new one.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#download">Download</a>
+              <a class="btn btn-quiet" href={repo} rel="noopener">View source</a>
+            </div>
+            <p class="hero-note">
+              Free and open source · Windows, Linux, macOS · 2.5 MB installer
+            </p>
+          </div>
+
+          <Demo />
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <!-- Why -->
+      <section id="why">
+        <div class="shell">
+          <h2>ArabicPad taught a generation to type Arabic. Then it stopped.</h2>
+          <p class="body" style="margin-top: 18px;">
+            The last release was 2011. It is Windows-only, it defaults to 72-point Arial on a blank
+            window, and two of its key mappings are genuinely ambiguous. TypeArabic keeps the idea
+            and fixes the parts that got in the way.
+          </p>
+
+          <div class="compare" style="margin-top: 40px;">
+            <div class="compare-col">
+              <h3>ArabicPad 1.4</h3>
+              <p class="compare-year">2011 · Windows only</p>
+              <ul class="compare-list">
+                <li>h produces both ح and ه</li>
+                <li>ee, ii and uu for tanwin</li>
+                <li>One document, no autosave</li>
+                <li>Literal search only</li>
+                <li>No encoding control</li>
+                <li>No way to learn the layout</li>
+              </ul>
+            </div>
+
+            <div class="compare-col" data-tone="now">
+              <h3>TypeArabic</h3>
+              <p class="compare-year">2026 · Windows, Linux, macOS</p>
+              <ul class="compare-list">
+                <li>h is ه, H is ح</li>
+                <li>Tanwin on Shift</li>
+                <li>Tabs, autosave, crash recovery</li>
+                <li>Search that ignores harakat</li>
+                <li>UTF-8, UTF-16 and Windows-1256</li>
+                <li>A keyboard map that teaches itself</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <!-- Features -->
+      <section id="features">
+        <div class="shell">
+          <h2>Built for people who write Arabic without an Arabic keyboard.</h2>
+
+          <div class="feature-grid" style="margin-top: 40px;">
+            {
+              features.map((feature) => (
+                <article class="feature">
+                  <p class="feature-sample arabic">{feature.sample}</p>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.body}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <!-- Typography -->
+      <section id="type">
+        <div class="shell">
+          <h2>Typography that respects the script.</h2>
+          <p class="body" style="margin-top: 18px;">
+            Arabic needs more leading than Latin at the same size, because marks sit above and below
+            the baseline. The editor defaults to 21px with 1.9 line-height and a 72-character column,
+            and every one of those is adjustable.
+          </p>
+
+          <div class="specimen" style="margin-top: 40px;">
+            <div class="specimen-cell">
+              <p class="specimen-name">Noto Naskh Arabic — the default</p>
+              <p class="specimen-text" style="font-family: var(--font-naskh);">
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+              </p>
+            </div>
+            <div class="specimen-cell">
+              <p class="specimen-name">Amiri — the alternate</p>
+              <p class="specimen-text" style="font-family: 'Amiri', var(--font-naskh);">
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+              </p>
+            </div>
+          </div>
+
+          <p class="body" style="margin-top: 24px;">
+            Both faces ship with the app, so a document looks the same on a machine that has neither.
+            Export to HTML embeds the font in the file itself.
+          </p>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <!-- Download -->
+      <section id="download" class="download">
+        <div class="shell download-grid">
+          <div>
+            <h2>Download</h2>
+            <p class="body" style="margin-top: 18px;">
+              Installers are built from the same source you can read. No account, no telemetry, no
+              network access after install.
+            </p>
+            <div class="hero-actions" style="margin-top: 24px;">
+              <a class="btn btn-primary" href={`${repo}/releases`} rel="noopener">
+                Latest release
+              </a>
+              <a class="btn btn-quiet" href={`${repo}#build`} rel="noopener">Build from source</a>
+            </div>
+          </div>
+
+          <ul class="platforms">
+            {
+              platforms.map((platform) => (
+                <li>
+                  <span>
+                    {platform.name}
+                    <br />
+                    <span class="platform-meta">{platform.meta}</span>
+                  </span>
+                  <a class="platform-link" href={platform.href} rel="noopener">
+                    Download
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <StarMark size={16} />
+          TypeArabic · MIT licensed
+        </span>
+        <nav class="footer-links" aria-label="Footer">
+          <a href={repo} rel="noopener">GitHub</a>
+          <a href={`${repo}/blob/master/docs/keymaps.md`} rel="noopener">Keymaps</a>
+          <a href={`${repo}/blob/master/docs/design.md`} rel="noopener">Design</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
