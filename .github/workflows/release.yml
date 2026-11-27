@@ -3,8 +3,10 @@ name: release
 # Tag a commit to publish a release:
 #   git tag v0.1.0 && git push origin v0.1.0
 #
-# Builds installers on all three platforms and attaches them to a draft
-# GitHub Release. Review the draft, then publish it.
+# Two stages on purpose. Four parallel jobs each calling tauri-action would race
+# to create the same release, and the losers upload their assets to a release
+# object nobody publishes. So the matrix only builds and uploads artifacts; a
+# single job then attaches every artifact to one release.
 
 on:
   push:
@@ -15,6 +17,11 @@ on:
 permissions:
   contents: write
 
+# One release run at a time. A second tag push waits rather than interleaving.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
     strategy:
@@ -23,10 +30,10 @@ jobs:
         include:
           - platform: macos-latest
             args: '--target aarch64-apple-darwin'
-            name: macOS (Apple silicon)
+            name: macOS-Apple-silicon
           - platform: macos-latest
             args: '--target x86_64-apple-darwin'
-            name: macOS (Intel)
+            name: macOS-Intel
           - platform: ubuntu-22.04
             args: ''
             name: Linux
@@ -35,7 +42,7 @@ jobs:
             name: Windows
 
     runs-on: ${{ matrix.platform }}
-    name: ${{ matrix.name }}
+    name: Build ${{ matrix.name }}
 
     steps:
       - uses: actions/checkout@v4
@@ -77,22 +84,84 @@ jobs:
       - name: Run Rust tests
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
+      # No release arguments: this only builds. Publishing happens once, below.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: 'TypeArabic ${{ github.ref_name }}'
-          releaseBody: |
+          args: ${{ matrix.args }}
+
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p dist-artifacts
+          find src-tauri/target -type f \
+            \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' \
+               -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) \
+            -exec cp {} dist-artifacts/ \;
+          ls -la dist-artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: dist-artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    name: Publish release
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List collected files
+        run: ls -la artifacts
+
+      # Creates the release if it does not exist, updates it if it does, and
+      # replaces any asset with the same name. Safe to re-run.
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 'TypeArabic ${{ github.ref_name }} — Write Arabic on a Latin keyboard'
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          body: |
             Write Arabic on a Latin keyboard.
 
-            See the assets below for your platform. Windows users: the NSIS
-            `-setup.exe` is the smaller download; the `.msi` is for managed
-            installs.
+            ## Downloads
 
-            Unsigned builds — Windows SmartScreen and macOS Gatekeeper will
-            warn on first launch. Right-click → Open on macOS, or "More info" →
-            "Run anyway" on Windows.
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
+            | Platform | File |
+            | --- | --- |
+            | Windows | `TypeArabic_*_x64-setup.exe` (smaller) or `*_x64_en-US.msi` (managed installs) |
+            | macOS (Apple silicon) | `TypeArabic_*_aarch64.dmg` |
+            | macOS (Intel) | `TypeArabic_*_x64.dmg` |
+            | Linux (Debian/Ubuntu) | `TypeArabic_*_amd64.deb` |
+            | Linux (Fedora/RHEL) | `TypeArabic-*-1.x86_64.rpm` |
+            | Linux (portable) | `TypeArabic_*_amd64.AppImage` |
+
+            The AppImage is much larger than the packages because it bundles
+            WebKitGTK so it runs on any distribution. The `.deb` and `.rpm` use
+            the copy your system already has.
+
+            ## Unsigned builds
+
+            Windows SmartScreen and macOS Gatekeeper will warn on first launch.
+
+            - **Windows:** "More info" → "Run anyway"
+            - **macOS:** right-click the app → Open, then confirm
+
+            Signing certificates are not set up yet. Building from source gives
+            you the same code without the warning.
+          files: |
+            artifacts/*.exe
+            artifacts/*.msi
+            artifacts/*.dmg
+            artifacts/*.AppImage
+            artifacts/*.deb
+            artifacts/*.rpm
