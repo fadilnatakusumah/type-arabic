@@ -41,8 +41,8 @@ const features = [
 
 const platforms = [
   { name: 'Windows', meta: 'NSIS installer · 2.5 MB', href: `${repo}/releases` },
-  { name: 'Linux', meta: 'AppImage and deb', href: `${repo}/releases` },
-  { name: 'macOS', meta: 'dmg, Apple silicon and Intel', href: `${repo}/releases` },
+  { name: 'Linux', meta: 'deb, rpm, or AppImage · 2.9 MB', href: `${repo}/releases` },
+  { name: 'macOS', meta: 'dmg · Apple silicon and Intel · 2.9 MB', href: `${repo}/releases` },
 ];
 ---
 
@@ -57,7 +57,7 @@ const platforms = [
       content="A modern successor to ArabicPad. Phonetic Arabic typing on any Latin keyboard, harakat-aware search, real typography. Free and open source for Windows, Linux and macOS."
     />
     <meta name="theme-color" content="#fbfaf7" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="TypeArabic — write Arabic on a Latin keyboard" />
@@ -227,6 +227,20 @@ const platforms = [
               ))
             }
           </ul>
+
+          <div class="download-notes">
+            <p>
+              <strong>Linux:</strong> prefer the <code>.deb</code> or <code>.rpm</code>. The
+              AppImage is about 78 MB because it bundles WebKitGTK so it runs on any distribution;
+              the packages use the copy your system already has.
+            </p>
+            <p>
+              <strong>Unsigned builds.</strong> Windows SmartScreen and macOS Gatekeeper will warn
+              on first launch — click “More info” → “Run anyway” on Windows, or right-click → Open
+              on macOS. Signing certificates are not set up yet. Building from source gives you the
+              same code without the warning.
+            </p>
+          </div>
         </div>
       </section>
     </main>

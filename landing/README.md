@@ -54,5 +54,31 @@ page keeps normal keyboard behaviour.
 
 ## Deploying
 
-`pnpm build` writes `dist/`. Point any static host at it. If you deploy to a
-subpath rather than a domain root, set `base` in `astro.config.mjs`.
+`pnpm build` writes `dist/`. Point any static host at it.
+
+### GitHub Pages
+
+Pages branch sources only allow `/` or `/docs`, and `/` would serve the app's own
+`index.html` rather than the landing page. So the page deploys from Actions
+instead — `.github/workflows/pages.yml` builds `landing/` and uploads the output
+as a Pages artifact.
+
+One-time setup:
+
+1. Repo → **Settings** → **Pages** → **Source** → **GitHub Actions**.
+2. Push a change under `landing/`, or run the `pages` workflow manually.
+
+The site lands at `https://<owner>.github.io/<repo>/`.
+
+Because a project site is served from a subpath, the workflow sets `BASE_PATH`
+and `SITE_URL` at build time. `astro.config.mjs` reads them, so asset URLs and
+the brand link resolve correctly. Locally both default to `/`, which is what you
+want for `pnpm dev`.
+
+If you later point a custom domain at the site, set `BASE_PATH=/` in the
+workflow (or drop the env var) and add the domain in Settings → Pages.
+
+### Other hosts
+
+Netlify, Cloudflare Pages and Vercel all work with build command `pnpm build`
+and publish directory `landing/dist`. No `BASE_PATH` needed at a domain root.

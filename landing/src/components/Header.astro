@@ -1,10 +1,13 @@
 ---
 import StarMark from './StarMark.astro';
+
+// Astro rewrites root-relative hrefs with `base` at build time, so this works
+// both at a domain root and under /<repo>/ on GitHub Pages.
 ---
 
 <header class="site-header">
   <div class="shell">
-    <a class="brand" href="/">
+    <a class="brand" href={import.meta.env.BASE_URL}>
       <StarMark size={20} />
       TypeArabic
     </a>
