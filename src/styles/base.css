@@ -1,0 +1,110 @@
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --raised: #f5f3ee;
+  --ink: #14161a;
+  --quiet: #6b6c74;
+  --lapis: #1e3a8a;
+  --lapis-soft: #dfe6f7;
+  --gold: #b98a2e;
+  --line: #e3dfd6;
+  --danger: #a3341f;
+  --selection: #dbe3f7;
+  --shadow-panel: 0 1px 2px rgba(20, 22, 26, 0.06), 0 12px 32px rgba(20, 22, 26, 0.09);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #14171f;
+  --surface: #1b1f29;
+  --raised: #222732;
+  --ink: #e9e6de;
+  --quiet: #9aa0ae;
+  --lapis: #7fa0d8;
+  --lapis-soft: #26314a;
+  --gold: #d6b25e;
+  --line: #2a2f3a;
+  --danger: #e08a76;
+  --selection: #2c3b5c;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui, "IBM Plex Sans Arabic", system-ui, sans-serif);
+  font-size: var(--text-base, 15px);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+/* Native drag region for the custom title bar. */
+[data-tauri-drag-region] {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+[data-tauri-drag-region] button,
+[data-tauri-drag-region] a,
+.no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Quiet scrollbars that follow the theme instead of the OS default. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--quiet);
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Utility: hairline that stays 1 device pixel on high-DPI screens. */
+.hairline {
+  border-color: var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

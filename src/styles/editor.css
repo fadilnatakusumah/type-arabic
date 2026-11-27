@@ -1,0 +1,94 @@
+/* CodeMirror surface. Colours come from the CSS variables so a theme switch
+   needs no CodeMirror reconfiguration. */
+
+.tap-editor {
+  height: 100%;
+  min-height: 0;
+}
+
+.tap-editor .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--editor-font);
+  font-size: var(--editor-size);
+  line-height: var(--editor-leading);
+}
+
+.tap-editor .cm-scroller {
+  font-family: inherit;
+  padding-block: 40px;
+  overflow-y: auto;
+}
+
+.tap-editor .cm-content {
+  padding: 0 32px;
+  max-width: var(--editor-width);
+  margin: 0 auto;
+  caret-color: var(--gold);
+  text-align: var(--editor-align);
+}
+
+.tap-editor[data-direction='rtl'] .cm-content {
+  direction: rtl;
+}
+
+.tap-editor[data-direction='ltr'] .cm-content {
+  direction: ltr;
+  text-align: left;
+}
+
+.tap-editor .cm-line {
+  padding: 0;
+}
+
+/* Arabic needs the extra leading set in the token, not the browser default. */
+.tap-editor .cm-line span {
+  line-height: inherit;
+}
+
+.tap-editor .cm-cursor,
+.tap-editor .cm-dropCursor {
+  border-left: 2px solid var(--gold);
+  margin-left: -1px;
+}
+
+.tap-editor .cm-selectionBackground,
+.tap-editor .cm-content ::selection,
+.tap-editor .cm-focused .cm-selectionBackground {
+  background: var(--selection) !important;
+}
+
+.tap-editor .cm-focused {
+  outline: none;
+}
+
+/* Empty-document hint. Quiet enough to read as paper, not as a label. */
+.tap-editor .cm-placeholder {
+  color: var(--quiet);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  direction: ltr;
+  text-align: right;
+}
+
+/* Find highlights are painted by the editor, not by the browser. */
+.tap-editor .cm-search-match {
+  background: color-mix(in srgb, var(--gold) 26%, transparent);
+  border-radius: 2px;
+}
+
+.tap-editor .cm-search-match-current {
+  background: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+/* Invisible-character marks. */
+.tap-editor .cm-invisible {
+  color: var(--quiet);
+  opacity: 0.55;
+}
+
+/* Typewriter mode keeps the caret line centred. */
+.tap-editor[data-typewriter='true'] .cm-content {
+  padding-block: 40vh;
+}

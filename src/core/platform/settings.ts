@@ -1,0 +1,76 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { CustomKeymap } from '../keymap/custom';
+
+export type ThemeChoice = 'light' | 'dark' | 'system';
+export type EditorFont = 'naskh' | 'amiri';
+export type Alignment = 'right' | 'center';
+export type Direction = 'rtl' | 'ltr';
+
+export interface Settings {
+  theme: ThemeChoice;
+  layoutId: string;
+  font: EditorFont;
+  fontSize: number;
+  lineHeight: number;
+  /** Page width in characters. */
+  pageWidth: number;
+  alignment: Alignment;
+  direction: Direction;
+  arabicPunctuation: boolean;
+  arabicDigits: boolean;
+  physical: boolean;
+  digraphs: boolean;
+  transliteration: boolean;
+  typewriter: boolean;
+  bomOnSave: boolean;
+  /** The preset the custom keys were built on; overrides only apply to it. */
+  customBase: string | null;
+  customKeymap: CustomKeymap;
+  /** False until the first-run layout choice is answered or dismissed. */
+  layoutChosen: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  layoutId: 'phonetic',
+  font: 'naskh',
+  fontSize: 21,
+  lineHeight: 1.9,
+  pageWidth: 72,
+  alignment: 'right',
+  direction: 'rtl',
+  arabicPunctuation: true,
+  arabicDigits: false,
+  physical: false,
+  digraphs: false,
+  transliteration: false,
+  typewriter: false,
+  bomOnSave: false,
+  customBase: null,
+  customKeymap: {},
+  layoutChosen: false,
+};
+
+interface SettingsStore extends Settings {
+  set: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  reset: () => void;
+}
+
+export const useSettings = create<SettingsStore>()(
+  persist(
+    (set) => ({
+      ...DEFAULT_SETTINGS,
+      set: (key, value) => set({ [key]: value } as Partial<Settings>),
+      // Resetting preferences should not re-ask a question already answered.
+      reset: () => set({ ...DEFAULT_SETTINGS, layoutChosen: true }),
+    }),
+    {
+      name: 'typearabic.settings',
+      version: 1,
+    },
+  ),
+);
+
+/** Read settings outside React (event handlers, editor extensions). */
+export const readSettings = () => useSettings.getState();

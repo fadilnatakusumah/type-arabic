@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "TypeArabic",
+        "width": 1120,
+        "height": 760,
+        "minWidth": 720,
+        "minHeight": 480,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "resizable": true,
+        "dragDropEnabled": true
+      }
+    ]
+  }
+}

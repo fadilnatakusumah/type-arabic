@@ -1,0 +1,10 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- TypeArabic: eight-fold star (two overlapping squares) — a geometric mark,
+       not calligraphic ornament. Lapis field, gold-leaf star, lapis centre. -->
+  <rect width="1024" height="1024" rx="224" fill="#1E3A8A"/>
+  <g fill="#D6B25E">
+    <polygon points="512,132 892,512 512,892 132,512"/>
+    <rect x="243.3" y="243.3" width="537.4" height="537.4"/>
+  </g>
+  <circle cx="512" cy="512" r="92" fill="#1E3A8A"/>
+</svg>
