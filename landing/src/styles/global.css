@@ -196,6 +196,47 @@ h3 {
   color: #fff;
 }
 
+/* Language switch: two states, no dropdown. */
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--raised);
+}
+
+.lang-switch button {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--quiet);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.lang-switch button:hover {
+  color: var(--ink);
+}
+
+.lang-switch button[data-active='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(20 22 26 / 8%);
+}
+
+@media (max-width: 720px) {
+  .lang-switch {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 720px) {
   .site-nav a:not(.nav-cta) {
     display: none;
@@ -333,8 +374,11 @@ h3 {
   direction: rtl;
   text-align: center;
   word-break: break-word;
+  white-space: pre-wrap;
   color: var(--ink);
   cursor: text;
+  /* The demo draws its own caret; the native one would double up. */
+  caret-color: transparent;
   transition: border-color 140ms ease-out;
 }
 
@@ -345,6 +389,12 @@ h3 {
 .demo-output:focus-visible {
   outline: 2px solid var(--lapis);
   outline-offset: 2px;
+  border-style: solid;
+  border-color: var(--lapis);
+}
+
+/* contenteditable focuses on click, so show the ring on plain focus too. */
+.demo-output:focus {
   border-style: solid;
   border-color: var(--lapis);
 }
@@ -607,6 +657,11 @@ h3 {
   font-size: 0.9375rem;
 }
 
+/* `display: flex` above beats the UA `[hidden]` rule, so restate it. */
+.platforms li[hidden] {
+  display: none;
+}
+
 .platforms li + li {
   border-top: var(--rule);
 }
@@ -625,6 +680,23 @@ h3 {
 }
 
 .platform-link:hover {
+  text-decoration: underline;
+}
+
+/* "Need it for Linux or macOS?" — the escape hatch for the hidden rows. */
+.download-other {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+.download-other a {
+  color: var(--lapis);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.download-other a:hover {
   text-decoration: underline;
 }
 

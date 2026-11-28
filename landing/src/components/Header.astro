@@ -13,10 +13,16 @@ import StarMark from './StarMark.astro';
     </a>
 
     <nav class="site-nav" aria-label="Main">
-      <a href="#why">Why</a>
-      <a href="#features">Features</a>
-      <a href="#type">Typography</a>
-      <a href="#download">Download</a>
+      <a href="#why" data-i18n="nav.why">Why</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#type" data-i18n="nav.type">Typography</a>
+      <a href="#download" data-i18n="nav.download">Download</a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.lang">
+        <button type="button" data-lang-option="en" aria-pressed="true" data-active="true">EN</button>
+        <button type="button" data-lang-option="id" aria-pressed="false" data-active="false">ID</button>
+      </div>
+
       <a
         class="nav-cta btn btn-primary"
         href="https://github.com/fadilnatakusumah/type-arabic"

@@ -18,21 +18,27 @@ const keys = [
 
 <div class="demo" id="demo">
   <div class="demo-head">
-    <span class="demo-label">Try it — type on your keyboard</span>
-    <button class="demo-reset" type="button" id="demo-reset">Clear</button>
+    <span class="demo-label" data-i18n="demo.label">Try it — type on your keyboard</span>
+    <button class="demo-reset" type="button" id="demo-reset" data-i18n="demo.clear">Clear</button>
   </div>
 
   <div
     class="demo-output"
     id="demo-output"
     data-empty="true"
-    tabindex="0"
+    contenteditable="true"
     role="textbox"
     aria-label="Arabic typing demo"
     aria-multiline="true"
+    spellcheck="false"
+    autocapitalize="off"
+    data-i18n-attr="aria-label:demo.aria"
   >
-    <span>Click here, then press a, b, t…</span>
+    <span data-i18n="demo.placeholder">Click here, then press a, b, t…</span>
   </div>
+
+  <!-- Stable source for the placeholder text; the output node is rewritten on every keystroke. -->
+  <span id="demo-placeholder" data-i18n="demo.placeholder" hidden>Click here, then press a, b, t…</span>
 
   <div class="demo-keys" id="demo-keys" aria-hidden="true">
     {
@@ -45,7 +51,9 @@ const keys = [
     }
   </div>
 
-  <p class="demo-hint">Space and Enter work too. Nothing leaves your browser.</p>
+  <p class="demo-hint" data-i18n="demo.hint">
+    Space and Enter work too. Nothing leaves your browser.
+  </p>
 </div>
 
 <script>
@@ -86,11 +94,16 @@ const keys = [
 
   if (output && keysEl && reset) {
     let text = '';
+    const placeholderEl = document.getElementById('demo-placeholder');
+    const placeholder = () => placeholderEl?.textContent?.trim() || 'Click here, then press a, b, t…';
 
     const render = () => {
       if (text.length === 0) {
         output.dataset.empty = 'true';
-        output.innerHTML = '<span>Click here, then press a, b, t…</span>';
+        output.innerHTML = '';
+        const hint = document.createElement('span');
+        hint.textContent = placeholder();
+        output.append(hint);
         return;
       }
       output.dataset.empty = 'false';
@@ -101,6 +114,8 @@ const keys = [
       output.append(caret);
     };
 
+    document.addEventListener('typearabic:lang', render);
+
     const flash = (latin: string) => {
       const key = keysEl.querySelector<HTMLElement>(`[data-latin="${CSS.escape(latin)}"]`);
       if (!key) return;
@@ -110,38 +125,39 @@ const keys = [
       }, 160);
     };
 
-    // Only capture keys while the demo itself has focus, so the rest of the
-    // page keeps normal keyboard behaviour.
-    output.addEventListener('keydown', (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // `beforeinput` is the only event a mobile virtual keyboard reliably
+    // produces, so it drives the mapping on every platform. The element is
+    // contenteditable purely to make the OS raise its keyboard; every input is
+    // cancelled and re-rendered from `text`.
+    output.addEventListener('beforeinput', (event) => {
+      event.preventDefault();
 
-      if (event.key === 'Backspace') {
-        event.preventDefault();
+      if (event.inputType === 'deleteContentBackward' || event.inputType === 'deleteContentForward') {
         text = text.slice(0, -1);
         render();
         return;
       }
 
-      if (event.key === ' ') {
-        event.preventDefault();
-        text += ' ';
-        render();
-        return;
-      }
-
-      if (event.key === 'Enter') {
-        event.preventDefault();
+      if (event.inputType === 'insertLineBreak' || event.inputType === 'insertParagraph') {
         text += '\n';
         render();
         return;
       }
 
-      const arabic = MAP[event.key];
-      if (!arabic) return;
+      const data = event.data;
+      if (!data) return;
 
-      event.preventDefault();
-      text += arabic;
-      flash(event.key);
+      for (const char of data) {
+        if (char === ' ') {
+          text += ' ';
+          continue;
+        }
+        const arabic = MAP[char];
+        if (!arabic) continue;
+        text += arabic;
+        flash(char);
+      }
+
       render();
     });
 
