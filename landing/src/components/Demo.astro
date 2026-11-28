@@ -22,23 +22,23 @@ const keys = [
     <button class="demo-reset" type="button" id="demo-reset" data-i18n="demo.clear">Clear</button>
   </div>
 
-  <div
+  <!--
+    A real textarea, not a contenteditable div. The browser owns the caret and
+    the selection, so re-rendering can never detach them, and mobile keyboards
+    behave exactly as they do in any other text field.
+  -->
+  <textarea
     class="demo-output"
     id="demo-output"
-    data-empty="true"
-    contenteditable="true"
-    role="textbox"
-    aria-label="Arabic typing demo"
-    aria-multiline="true"
+    dir="rtl"
+    rows="2"
     spellcheck="false"
     autocapitalize="off"
-    data-i18n-attr="aria-label:demo.aria"
-  >
-    <span data-i18n="demo.placeholder">Click here, then press a, b, t…</span>
-  </div>
-
-  <!-- Stable source for the placeholder text; the output node is rewritten on every keystroke. -->
-  <span id="demo-placeholder" data-i18n="demo.placeholder" hidden>Click here, then press a, b, t…</span>
+    autocomplete="off"
+    aria-label="Arabic typing demo"
+    placeholder="Click here, then press a, b, t…"
+    data-i18n-attr="placeholder:demo.placeholder;aria-label:demo.aria"
+  ></textarea>
 
   <div class="demo-keys" id="demo-keys" aria-hidden="true">
     {
@@ -88,35 +88,11 @@ const keys = [
     x: 'ء',
   };
 
-  const output = document.getElementById('demo-output');
+  const output = document.getElementById('demo-output') as HTMLTextAreaElement | null;
   const keysEl = document.getElementById('demo-keys');
   const reset = document.getElementById('demo-reset');
 
   if (output && keysEl && reset) {
-    let text = '';
-    let composing = false;
-    const placeholderEl = document.getElementById('demo-placeholder');
-    const placeholder = () => placeholderEl?.textContent?.trim() || 'Click here, then press a, b, t…';
-
-    const render = () => {
-      if (text.length === 0) {
-        output.dataset.empty = 'true';
-        output.innerHTML = '';
-        const hint = document.createElement('span');
-        hint.textContent = placeholder();
-        output.append(hint);
-        return;
-      }
-      output.dataset.empty = 'false';
-      output.innerHTML = '';
-      output.append(document.createTextNode(text));
-      const caret = document.createElement('span');
-      caret.className = 'demo-caret';
-      output.append(caret);
-    };
-
-    document.addEventListener('typearabic:lang', render);
-
     const flash = (latin: string) => {
       const key = keysEl.querySelector<HTMLElement>(`[data-latin="${CSS.escape(latin)}"]`);
       if (!key) return;
@@ -126,74 +102,70 @@ const keys = [
       }, 160);
     };
 
-    // Mobile keyboards (Android GBoard, iOS) route typing through composition.
-    // `insertCompositionText` cannot be cancelled, so the browser inserts the
-    // Latin text itself; committing there *and* on `compositionend` is what
-    // produced the doubled letters. Composition is handled in one place only.
-    const commit = (data: string) => {
-      for (const char of data) {
+    /** Map a run of Latin characters to Arabic, flashing each key it uses. */
+    const mapRun = (run: string): string => {
+      let out = '';
+      for (const char of run) {
         if (char === ' ' || char === '\n') {
-          text += char;
+          out += char;
           continue;
         }
         const arabic = MAP[char];
         if (!arabic) continue;
-        text += arabic;
+        out += arabic;
         flash(char);
       }
-      render();
+      return out;
     };
 
-    output.addEventListener('compositionstart', () => {
-      composing = true;
-    });
+    let lastValue = '';
 
-    output.addEventListener('compositionend', (event) => {
-      composing = false;
-      commit(event.data ?? '');
-    });
+    /**
+     * Let the browser do the editing, then translate whatever it inserted.
+     *
+     * Diffing against the previous value means this works for typing, paste,
+     * IME composition and selection replacement without intercepting a single
+     * event — which is what the contenteditable version kept getting wrong.
+     */
+    const translate = () => {
+      const next = output.value;
+      if (next === lastValue) return;
 
-    output.addEventListener('beforeinput', (event) => {
-      // Composition is committed by `compositionend`; handling it here too is
-      // the double-typing bug.
-      if (composing || event.isComposing) return;
-      if (
-        event.inputType.startsWith('insertComposition') ||
-        event.inputType === 'insertFromComposition'
-      ) {
-        return;
+      let start = 0;
+      const shortest = Math.min(lastValue.length, next.length);
+      while (start < shortest && lastValue[start] === next[start]) start++;
+
+      let endOld = lastValue.length;
+      let endNew = next.length;
+      while (endOld > start && endNew > start && lastValue[endOld - 1] === next[endNew - 1]) {
+        endOld--;
+        endNew--;
       }
 
-      event.preventDefault();
-
-      if (event.inputType === 'deleteContentBackward' || event.inputType === 'deleteContentForward') {
-        text = text.slice(0, -1);
-        render();
-        return;
+      const inserted = next.slice(start, endNew);
+      if (inserted) {
+        const mapped = mapRun(inserted);
+        const caret = start + mapped.length;
+        output.value = next.slice(0, start) + mapped + next.slice(endNew);
+        output.setSelectionRange(caret, caret);
       }
 
-      if (event.inputType === 'insertLineBreak' || event.inputType === 'insertParagraph') {
-        text += '\n';
-        render();
-        return;
-      }
+      lastValue = output.value;
+    };
 
-      if (event.data) commit(event.data);
+    // `input` fires for typing, paste and deletion. During IME composition the
+    // value is still the raw Latin, so wait for `compositionend`.
+    output.addEventListener('input', (event) => {
+      if (event.isComposing) return;
+      translate();
     });
 
-    // Safety net: if the browser inserted anything we could not cancel, the DOM
-    // now disagrees with `text`. Re-render so the stray characters disappear.
-    output.addEventListener('input', () => {
-      if (composing) return;
-      render();
-    });
+    output.addEventListener('compositionend', translate);
 
     reset.addEventListener('click', () => {
-      text = '';
-      render();
+      output.value = '';
+      lastValue = '';
       output.focus();
     });
-
-    render();
   }
 </script>
