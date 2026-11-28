@@ -94,6 +94,7 @@ const keys = [
 
   if (output && keysEl && reset) {
     let text = '';
+    let composing = false;
     const placeholderEl = document.getElementById('demo-placeholder');
     const placeholder = () => placeholderEl?.textContent?.trim() || 'Click here, then press a, b, t…';
 
@@ -125,11 +126,44 @@ const keys = [
       }, 160);
     };
 
-    // `beforeinput` is the only event a mobile virtual keyboard reliably
-    // produces, so it drives the mapping on every platform. The element is
-    // contenteditable purely to make the OS raise its keyboard; every input is
-    // cancelled and re-rendered from `text`.
+    // Mobile keyboards (Android GBoard, iOS) route typing through composition.
+    // `insertCompositionText` cannot be cancelled, so the browser inserts the
+    // Latin text itself; committing there *and* on `compositionend` is what
+    // produced the doubled letters. Composition is handled in one place only.
+    const commit = (data: string) => {
+      for (const char of data) {
+        if (char === ' ' || char === '\n') {
+          text += char;
+          continue;
+        }
+        const arabic = MAP[char];
+        if (!arabic) continue;
+        text += arabic;
+        flash(char);
+      }
+      render();
+    };
+
+    output.addEventListener('compositionstart', () => {
+      composing = true;
+    });
+
+    output.addEventListener('compositionend', (event) => {
+      composing = false;
+      commit(event.data ?? '');
+    });
+
     output.addEventListener('beforeinput', (event) => {
+      // Composition is committed by `compositionend`; handling it here too is
+      // the double-typing bug.
+      if (composing || event.isComposing) return;
+      if (
+        event.inputType.startsWith('insertComposition') ||
+        event.inputType === 'insertFromComposition'
+      ) {
+        return;
+      }
+
       event.preventDefault();
 
       if (event.inputType === 'deleteContentBackward' || event.inputType === 'deleteContentForward') {
@@ -144,20 +178,13 @@ const keys = [
         return;
       }
 
-      const data = event.data;
-      if (!data) return;
+      if (event.data) commit(event.data);
+    });
 
-      for (const char of data) {
-        if (char === ' ') {
-          text += ' ';
-          continue;
-        }
-        const arabic = MAP[char];
-        if (!arabic) continue;
-        text += arabic;
-        flash(char);
-      }
-
+    // Safety net: if the browser inserted anything we could not cancel, the DOM
+    // now disagrees with `text`. Re-render so the stray characters disappear.
+    output.addEventListener('input', () => {
+      if (composing) return;
       render();
     });
 
