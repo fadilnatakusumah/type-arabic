@@ -119,6 +119,7 @@ const keys = [
     };
 
     let lastValue = '';
+    let translating = false;
 
     /**
      * Let the browser do the editing, then translate whatever it inserted.
@@ -128,6 +129,7 @@ const keys = [
      * event — which is what the contenteditable version kept getting wrong.
      */
     const translate = () => {
+      if (translating) return;
       const next = output.value;
       if (next === lastValue) return;
 
@@ -146,20 +148,26 @@ const keys = [
       if (inserted) {
         const mapped = mapRun(inserted);
         const caret = start + mapped.length;
+        translating = true;
         output.value = next.slice(0, start) + mapped + next.slice(endNew);
         output.setSelectionRange(caret, caret);
+        translating = false;
       }
 
       lastValue = output.value;
     };
 
-    // `input` fires for typing, paste and deletion. During IME composition the
-    // value is still the raw Latin, so wait for `compositionend`.
-    output.addEventListener('input', (event) => {
-      if (event.isComposing) return;
-      translate();
-    });
+    // Translate on every input, including while an IME composition is open.
+    //
+    // Mobile keyboards keep the whole word in composition: `input` fires with
+    // `isComposing: true` for each letter and `compositionend` only arrives on
+    // space or blur. Skipping composing input left the Latin on screen until
+    // the word was committed. Rewriting `value` ends the composition, so each
+    // keystroke becomes its own composition and translates immediately.
+    output.addEventListener('input', translate);
 
+    // Some keyboards commit without a trailing `input`; this is a cheap no-op
+    // when the value already matches.
     output.addEventListener('compositionend', translate);
 
     reset.addEventListener('click', () => {
