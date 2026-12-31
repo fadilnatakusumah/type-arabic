@@ -11,6 +11,27 @@ const repo = 'https://github.com/fadilnatakusumah/type-arabic';
 // `src/scripts/i18n.ts` swaps in Indonesian on the client.
 const t = (key: string) => en[key] ?? key;
 
+// Absolute URLs for canonical and Open Graph. `site` comes from astro.config
+// and `base` from BASE_PATH, so this is right for both the Pages subpath and a
+// custom domain. Crawlers require absolute URLs here.
+const site = Astro.site ?? new URL('https://typearabic.app');
+const base = import.meta.env.BASE_URL;
+const abs = (path: string) => new URL(`${base}${path}`, site).href;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'TypeArabic',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows, Linux, macOS',
+  description: en['meta.description'],
+  url: abs(''),
+  downloadUrl: `${repo}/releases`,
+  license: 'https://opensource.org/licenses/MIT',
+  image: abs('og.png'),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
 const features = [
   { sample: 'ه ح', index: 0 },
   { sample: 'ً ٍ ٌ', index: 1 },
@@ -34,17 +55,43 @@ const platforms = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="meta.title">{t('meta.title')}</title>
     <meta name="description" content={t('meta.description')} data-i18n-attr="content:meta.description" />
+    <link rel="canonical" href={abs('')} />
     <meta name="theme-color" content="#fbfaf7" />
-    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} sizes="180x180" />
+    <link rel="icon" href={`${base}icon-192.png`} type="image/png" sizes="192x192" />
+    <link rel="icon" href={`${base}icon-512.png`} type="image/png" sizes="512x512" />
+    <link rel="manifest" href={`${base}site.webmanifest`} />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TypeArabic" />
+    <meta property="og:url" content={abs('')} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
     <meta property="og:title" content={t('meta.title')} data-i18n-attr="content:meta.title" />
     <meta
       property="og:description"
       content={t('meta.description')}
       data-i18n-attr="content:meta.description"
     />
+    <meta property="og:image" content={abs('og.png')} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('meta.image.alt')} data-i18n-attr="content:meta.image.alt" />
+
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t('meta.title')} data-i18n-attr="content:meta.title" />
+    <meta
+      name="twitter:description"
+      content={t('meta.description')}
+      data-i18n-attr="content:meta.description"
+    />
+    <meta name="twitter:image" content={abs('og.png')} />
+    <meta name="twitter:image:alt" content={t('meta.image.alt')} data-i18n-attr="content:meta.image.alt" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
 
   <body>

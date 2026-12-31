@@ -14,7 +14,9 @@ export type Lang = 'en' | 'id';
 export const en: Record<string, string> = {
   'meta.title': 'TypeArabic — write Arabic on a Latin keyboard',
   'meta.description':
-    'A modern successor to ArabicPad. Phonetic Arabic typing on any Latin keyboard, harakat-aware search, real typography. Free and open source for Windows, Linux and macOS.',
+    'A modern successor to ArabicPad. Type Arabic phonetically on any Latin keyboard, with harakat-aware search and real typography. Free and open source.',
+  'meta.image.alt':
+    'TypeArabic — write Arabic on the keyboard you already have. Type a b t and get ابت.',
 
   'nav.why': 'Why',
   'nav.features': 'Features',
@@ -112,7 +114,9 @@ export const en: Record<string, string> = {
 export const id: Record<string, string> = {
   'meta.title': 'TypeArabic — tulis Arab di keyboard Latin',
   'meta.description':
-    'Penerus modern ArabicPad. Menulis Arab fonetis di keyboard Latin apa pun, pencarian sadar-harakat, tipografi sungguhan. Gratis dan sumber terbuka untuk Windows, Linux, dan macOS.',
+    'Penerus modern ArabicPad. Menulis Arab secara fonetis di keyboard Latin apa pun, dengan pencarian sadar-harakat dan tipografi sungguhan. Gratis dan open source.',
+  'meta.image.alt':
+    'TypeArabic — ketik tulisan Arab dengan keyboard yang sudah kamu punya. Ketik a b t, keluar ابت.',
 
   'nav.why': 'Mengapa',
   'nav.features': 'Fitur',
